@@ -1,0 +1,80 @@
+CREATE TABLE Manan (
+    Bus_No VARCHAR2(10) PRIMARY KEY,
+    Source VARCHAR2(20),
+    Destination VARCHAR2(20),
+    Couch_Type VARCHAR2(20)
+);
+DESC Bus
+CREATE TABLE Reservation (
+    PNR_No        NUMBER(9) PRIMARY KEY,
+    Journey_Date  DATE,
+    No_of_Seats   NUMBER(8),
+    Address       VARCHAR2(50),
+    Contact_No    NUMBER(10) 
+        CONSTRAINT chk_contact_digits CHECK (LENGTH(TO_CHAR(Contact_No)) = 10),
+    Bus_No        VARCHAR2(10),
+    Seat_No       NUMBER,
+    CONSTRAINT fk_bus FOREIGN KEY (Bus_No) REFERENCES Bus(Bus_No)
+);
+DESC Reservation
+CREATE TABLE Ticket (
+    Ticket_No     NUMBER(9) PRIMARY KEY,
+    Journey_Date  DATE,
+    Age           NUMBER(4),
+    Sex           CHAR(10),
+    Source        VARCHAR2(10),
+    Destination   VARCHAR2(10),
+    Dep_Time      VARCHAR2(10),
+    Bus_No        VARCHAR2(10),
+    CONSTRAINT fk_ticket_bus FOREIGN KEY (Bus_No) REFERENCES Bus(Bus_No)
+);
+DESC Ticket
+CREATE TABLE Passenger (
+    PNR_No      NUMBER(9) PRIMARY KEY,
+    Ticket_No   NUMBER(9),
+    Name        VARCHAR2(15),
+    Age         NUMBER(4),
+    Sex         CHAR(10) CONSTRAINT chk_sex CHECK (Sex IN ('Male', 'Female')),
+    Contact_No  NUMBER(10) CONSTRAINT chk_contact_len CHECK (LENGTH(TO_CHAR(Contact_No)) = 10),
+    CONSTRAINT fk_passenger_ticket FOREIGN KEY (Ticket_No) REFERENCES Ticket(Ticket_No)
+);
+DESC Passenger
+CREATE TABLE Cancellation (
+    PNR_No       NUMBER(9) PRIMARY KEY,
+    "Journey-date" NUMBER(9),
+    Seat_No      VARCHAR2(15),
+    Contact_No   NUMBER(10) 
+    CONSTRAINT chk_cancel_contact CHECK (LENGTH(TO_CHAR(Contact_No)) = 10),
+    CONSTRAINT fk_cancel_journey FOREIGN KEY ("Journey-date") REFERENCES Reservation(PNR_No)
+);
+DESC Cancellation
+ALTER TABLE BUS ADD (TOTAL_SEATS INT);
+ALTER TABLE RESERVATION ADD (AADHAR_NO INT);
+ALTER TABLE TICKET ADD (ARRIVAL_TIME VARCHAR2(10));
+ALTER TABLE PASSENGER ADD (JOURNEY_DATE DATE);
+ALTER TABLE CANCELLATION ADD (REFUND INT);
+
+ALTER TABLE TICKET MODIFY (SEX VARCHAR2(10));
+ALTER TABLE Passenger MODIFY (SEX VARCHAR2(10));
+
+ALTER TABLE Manan RENAME COLUMN Source TO Start_Location;
+ALTER TABLE PASSENGER RENAME COLUMN CONTACT_NO TO PHONE_NO;
+
+ALTER TABLE Manan
+MODIFY (Source VARCHAR2(30),
+        Destination VARCHAR2(30),
+        Couch_Type VARCHAR2(30));
+
+ALTER TABLE Ticket
+MODIFY (Source VARCHAR2(30),
+        Destination VARCHAR2(30),
+        Dep_Time VARCHAR2(20));
+
+ALTER TABLE Passenger
+MODIFY (Name VARCHAR2(25));
+
+ALTER TABLE Reservation
+MODIFY (Address VARCHAR2(80));
+
+ALTER TABLE Cancellation
+MODIFY (Seat_No VARCHAR2(25));
